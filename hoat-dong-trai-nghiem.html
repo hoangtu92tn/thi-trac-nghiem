@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Đề cương ôn tập Học kì 2 - Hoạt động trải nghiệm</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
+    min-height: 100vh;
+    padding: 20px;
+    color: #333;
+  }
+  .nav-bar {
+    max-width: 900px;
+    margin: 0 auto 16px;
+    display: flex;
+    gap: 8px;
+    background: rgba(255,255,255,.15);
+    padding: 8px;
+    border-radius: 12px;
+    backdrop-filter: blur(10px);
+  }
+  .nav-link {
+    flex: 1;
+    text-align: center;
+    padding: 10px 16px;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: all .2s;
+    font-size: 14px;
+  }
+  .nav-link:hover { background: rgba(255,255,255,.2); }
+  .nav-link.active { background: rgba(255,255,255,.3); }
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.3);
+    overflow: hidden;
+  }
+  header {
+    background: linear-gradient(135deg, #ea580c 0%, #dc2626 100%);
+    color: #fff;
+    padding: 28px 32px;
+    text-align: center;
+  }
+  header h1 { font-size: 24px; margin-bottom: 6px; }
+  header p { opacity: .9; font-size: 14px; }
+  .stats {
+    display: flex;
+    justify-content: space-around;
+    padding: 18px;
+    background: #fff7ed;
+    border-bottom: 1px solid #fed7aa;
+    font-weight: 600;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .stat { text-align: center; }
+  .stat .num { font-size: 22px; color: #ea580c; }
+  .stat .num.correct { color: #16a34a; }
+  .stat .num.wrong { color: #dc2626; }
+  .stat .label { font-size: 12px; color: #78716c; text-transform: uppercase; }
+  #quiz { padding: 24px 32px; }
+  .question {
+    margin-bottom: 22px;
+    padding: 20px;
+    border: 2px solid #fed7aa;
+    border-radius: 12px;
+    background: #fff;
+    transition: all .25s;
+  }
+  .question.answered { background: #fffbeb; }
+  .q-title {
+    font-weight: 700;
+    margin-bottom: 14px;
+    font-size: 16px;
+    line-height: 1.5;
+    color: #1e293b;
+  }
+  .q-num {
+    display: inline-block;
+    background: #ea580c;
+    color: #fff;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: 13px;
+    margin-right: 8px;
+  }
+  .options { display: flex; flex-direction: column; gap: 8px; }
+  .option {
+    padding: 12px 16px;
+    border: 2px solid #fed7aa;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all .2s;
+    font-size: 15px;
+    background: #fff;
+    text-align: left;
+    line-height: 1.4;
+  }
+  .option:hover:not(.disabled) {
+    border-color: #ea580c;
+    background: #fff7ed;
+    transform: translateX(4px);
+  }
+  .option.disabled { cursor: not-allowed; }
+  .option.correct {
+    background: #dcfce7;
+    border-color: #16a34a;
+    color: #14532d;
+    font-weight: 600;
+  }
+  .option.wrong {
+    background: #fee2e2;
+    border-color: #dc2626;
+    color: #7f1d1d;
+    font-weight: 600;
+  }
+  .option .letter {
+    display: inline-block;
+    width: 26px;
+    height: 26px;
+    line-height: 26px;
+    text-align: center;
+    background: #fff7ed;
+    border-radius: 50%;
+    margin-right: 10px;
+    font-weight: 700;
+    font-size: 13px;
+  }
+  .option.correct .letter { background: #16a34a; color: #fff; }
+  .option.wrong .letter { background: #dc2626; color: #fff; }
+  .feedback {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    display: none;
+    font-weight: 500;
+  }
+  .feedback.show { display: block; }
+  .feedback.ok { background: #dcfce7; color: #166534; }
+  .feedback.no { background: #fee2e2; color: #991b1b; }
+  .ts-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border: 1px solid #fed7aa;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    background: #fff;
+  }
+  .ts-text { flex: 1; font-size: 14px; line-height: 1.4; }
+  .ts-buttons { display: flex; gap: 6px; }
+  .ts-btn {
+    width: 44px;
+    height: 36px;
+    border: 2px solid #fed7aa;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 700;
+    background: #fff;
+    transition: all .2s;
+  }
+  .ts-btn:hover:not(.disabled) { border-color: #ea580c; background: #fff7ed; }
+  .ts-btn.correct { background: #16a34a; color: #fff; border-color: #16a34a; }
+  .ts-btn.wrong { background: #dc2626; color: #fff; border-color: #dc2626; }
+  .ts-btn.disabled { cursor: not-allowed; }
+  .actions {
+    padding: 20px 32px 32px;
+    text-align: center;
+    border-top: 1px solid #fed7aa;
+    background: #fff7ed;
+  }
+  .btn {
+    padding: 12px 30px;
+    font-size: 16px;
+    font-weight: 600;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    margin: 0 6px;
+    transition: all .2s;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #ea580c, #dc2626);
+    color: #fff;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(234,88,12,.4); }
+  .btn-secondary { background: #fed7aa; color: #7c2d12; }
+  .btn-secondary:hover { background: #fdba74; }
+  .result {
+    text-align: center;
+    padding: 20px;
+    margin-top: 10px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #ea580c, #dc2626);
+    color: #fff;
+    display: none;
+  }
+  .result.show { display: block; }
+  .result h2 { margin-bottom: 8px; }
+  .result .score { font-size: 32px; font-weight: 700; margin: 10px 0; }
+  .section-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #ea580c;
+    margin: 20px 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #ea580c;
+  }
+  .ts-group-title {
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: #1e293b;
+    font-size: 15px;
+  }
+  @media (max-width: 600px) {
+    header h1 { font-size: 18px; }
+    #quiz { padding: 16px; }
+    .question { padding: 14px; }
+    .option { font-size: 14px; padding: 10px 12px; }
+  }
+</style>
+</head>
+<body>
+<nav class="nav-bar">
+  <a href="index.html" class="nav-link">Tin học</a>
+  <a href="hoat-dong-trai-nghiem.html" class="nav-link active">Hoạt động trải nghiệm</a>
+</nav>
+
+<div class="container">
+  <header>
+    <h1>ĐỀ CƯƠNG ÔN TẬP CUỐI HỌC KÌ 2</h1>
+    <p>Môn: Hoạt động trải nghiệm - Trắc nghiệm</p>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><div class="num" id="totalNum">0</div><div class="label">Tổng câu</div></div>
+    <div class="stat"><div class="num" id="answeredNum">0</div><div class="label">Đã trả lời</div></div>
+    <div class="stat"><div class="num correct" id="correctNum">0</div><div class="label">Đúng</div></div>
+    <div class="stat"><div class="num wrong" id="wrongNum">0</div><div class="label">Sai</div></div>
+  </div>
+
+  <div id="quiz"></div>
+
+  <div class="actions">
+    <div class="result" id="result">
+      <h2>Kết quả của bạn</h2>
+      <div class="score" id="finalScore">0/0</div>
+      <div id="finalMsg"></div>
+    </div>
+    <button class="btn btn-primary" onclick="restartQuiz()">Làm lại (xáo trộn câu hỏi)</button>
+    <button class="btn btn-secondary" onclick="window.scrollTo({top:0,behavior:'smooth'})">Lên đầu trang</button>
+  </div>
+</div>
+
+<script>
+const MCQ = [
+  {
+    q: 'Trong các phương án sau, phương án nào giúp sử dụng điều hoà tiết kiệm điện và hiệu quả?',
+    options: [
+      'Mở cửa phòng khi bật điều hoà',
+      'Tắt điều hoà trước khi ra khỏi phòng 5 - 10 phút',
+      'Là quần áo trong phòng điều hoà',
+      'Tất cả các phương án trên'
+    ],
+    answer: 1
+  },
+  {
+    q: 'Giờ Trái Đất có hoạt động gì?',
+    options: [
+      'Tắt đèn điện và các thiết bị điện không cần thiết trong 30 phút',
+      'Tắt đèn điện và các thiết bị điện không cần thiết trong 60 phút',
+      'Tắt đèn điện và các thiết bị điện không cần thiết trong 90 phút',
+      'Tắt đèn điện và các thiết bị điện không cần thiết trong 120 phút'
+    ],
+    answer: 1
+  },
+  {
+    q: 'Vì sao em không nên ăn ở ngoài?',
+    options: [
+      'Không đảm bảo vệ sinh',
+      'Tốn kém hơn ăn ở nhà',
+      'Đồ ăn không tươi ngon, có thể không hợp khẩu vị',
+      'Cả ba đáp án trên đều đúng'
+    ],
+    answer: 0
+  },
+  {
+    q: 'Để bảo vệ cảnh quan thiên nhiên, chúng ta cần phải làm gì?',
+    options: [
+      'Bỏ rác đúng nơi quy định, tham gia vệ sinh trường lớp, nơi công cộng',
+      'Tham gia chăm sóc và giữ gìn các công trình công cộng',
+      'Tuyên truyền trong cộng đồng về ý thức bảo vệ cảnh quan thiên nhiên',
+      'Cả các phương án trên'
+    ],
+    answer: 3,
+    noShuffleOptions: true
+  },
+  {
+    q: 'Đâu là hành động nên làm?',
+    options: [
+      'Vứt pin xuống sông',
+      'Nhắc nhở mọi người bỏ rác đúng nơi quy định',
+      'Đổ dầu đã sử dụng xuống cống',
+      'Gom rác trên đường làng, ngõ phố, bỏ xuống sông cho trôi đi'
+    ],
+    answer: 1
+  },
+  {
+    q: 'Đâu là cách giao tiếp, ứng xử đúng với người khuyết tật?',
+    options: [
+      'Có thái độ tôn trọng, đối xử bình đẳng',
+      'Nhẫn nại, vị tha và sẵn sàng giúp họ vượt qua khó khăn',
+      'Không tỏ ra thương hại, khinh miệt hay thiếu lễ độ',
+      'Cả ba đáp án trên đều đúng'
+    ],
+    answer: 3,
+    noShuffleOptions: true
+  },
+  {
+    q: 'Đâu là câu ca dao thể hiện tinh thần đoàn kết, tương trợ của nhân dân Việt Nam?',
+    options: [
+      'Ăn không ngồi rồi',
+      'Có công mài sắt có ngày nên kim',
+      'Lá lành đùm lá rách',
+      'Kính trên nhường dưới'
+    ],
+    answer: 2
+  },
+  {
+    q: 'Chất thải nào sau đây không làm ô nhiễm đất?',
+    options: ['Lá nhôm', 'Bánh mì', 'Nhựa', 'Túi ni-lông'],
+    answer: 1
+  },
+  {
+    q: 'Em có thể làm gì để bảo vệ cảnh quan thiên nhiên?',
+    options: [
+      'Vứt rác đúng nơi quy định',
+      'Nhặt rác bỏ vào thùng',
+      'Không vẽ bậy lên tường',
+      'Cả ba đáp án trên đều đúng'
+    ],
+    answer: 3,
+    noShuffleOptions: true
+  },
+  {
+    q: 'Hành động nào sau đây không góp phần bảo tồn cảnh quan thiên nhiên?',
+    options: [
+      'Buôn bán động vật hoang dã',
+      'Không vứt rác bừa bãi ở bãi biển',
+      'Tham gia trồng cây, gây rừng',
+      'Thu gom rác trên bãi biển'
+    ],
+    answer: 0
+  },
+  {
+    q: 'Để tiết kiệm thời gian, công sức và xà phòng giặt, bạn Hoa chỉ mang mỗi đôi bít tất một lần rồi bỏ đi. Điều đó thể hiện Hoa là người …',
+    options: ['Lãng phí', 'Tiết kiệm', 'Hà tiện', 'Thông minh'],
+    answer: 0
+  },
+  {
+    q: 'Vì sao em nên tìm hiểu truyền thống quê hương em?',
+    options: [
+      'Để biết được quê hương mình có truyền thống gì',
+      'Để có thể giới thiệu cho mọi người biết',
+      'Để thể hiện truyền thống uống nước nhớ nguồn',
+      'Cả ba đáp án trên đều đúng'
+    ],
+    answer: 3,
+    noShuffleOptions: true
+  }
+];
+
+const TS = [
+  {
+    title: 'Để đảm bảo vệ sinh an toàn trong ăn uống, em cần (chọn Đ nếu đúng, S nếu sai):',
+    items: [
+      { text: 'Khi ăn rau, củ, quả, không cần rửa, chỉ cần gọt vỏ', answer: 'S' },
+      { text: 'Nấu chín kĩ hoàn toàn thức ăn', answer: 'Đ' },
+      { text: 'Kiểm tra thực phẩm được bảo quản trong bếp có còn hạn sử dụng không', answer: 'Đ' },
+      { text: 'Thực phẩm đông lạnh để tan đá, rồi làm đông đá lại', answer: 'S' },
+      { text: 'Lau bề mặt tủ, bàn, tường, cánh cửa,... ở gian bếp', answer: 'Đ' }
+    ]
+  }
+];
+
+let totalQuestions = 0;
+let answeredCount = 0;
+let correctCount = 0;
+let wrongCount = 0;
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function renderQuiz() {
+  const quiz = document.getElementById('quiz');
+  quiz.innerHTML = '';
+  totalQuestions = 0;
+  answeredCount = 0;
+  correctCount = 0;
+  wrongCount = 0;
+
+  const mcqShuffled = shuffle(MCQ);
+
+  const sec1 = document.createElement('div');
+  sec1.className = 'section-title';
+  sec1.textContent = 'I. PHẦN TRẮC NGHIỆM';
+  quiz.appendChild(sec1);
+
+  mcqShuffled.forEach((item, idx) => {
+    totalQuestions++;
+    const qNum = idx + 1;
+
+    const correctText = item.options[item.answer];
+    const shuffledOpts = item.noShuffleOptions ? [...item.options] : shuffle(item.options);
+    const newAnswerIdx = shuffledOpts.indexOf(correctText);
+
+    const qDiv = document.createElement('div');
+    qDiv.className = 'question';
+    qDiv.dataset.qid = 'mcq-' + idx;
+
+    let html = `<div class="q-title"><span class="q-num">Câu ${qNum}</span>${escapeHtml(item.q)}</div>`;
+    html += '<div class="options">';
+    shuffledOpts.forEach((opt, i) => {
+      const letter = String.fromCharCode(65 + i);
+      html += `<button class="option" data-idx="${i}" data-correct="${newAnswerIdx}"><span class="letter">${letter}</span>${escapeHtml(opt)}</button>`;
+    });
+    html += '</div>';
+    html += '<div class="feedback"></div>';
+    qDiv.innerHTML = html;
+    quiz.appendChild(qDiv);
+
+    qDiv.querySelectorAll('.option').forEach(btn => {
+      btn.addEventListener('click', () => handleMCQAnswer(qDiv, btn, newAnswerIdx, shuffledOpts));
+    });
+  });
+
+  if (TS.length > 0) {
+    const sec2 = document.createElement('div');
+    sec2.className = 'section-title';
+    sec2.textContent = 'II. PHẦN ĐÚNG – SAI';
+    quiz.appendChild(sec2);
+
+    const tsShuffled = shuffle(TS);
+    tsShuffled.forEach(group => {
+      const gDiv = document.createElement('div');
+      gDiv.className = 'question';
+      let gHtml = `<div class="ts-group-title">${escapeHtml(group.title)}</div>`;
+
+      const itemsShuffled = shuffle(group.items);
+      itemsShuffled.forEach((it, iIdx) => {
+        totalQuestions++;
+        gHtml += `
+          <div class="ts-row" data-correct="${it.answer}">
+            <div class="ts-text">${iIdx + 1}. ${escapeHtml(it.text)}</div>
+            <div class="ts-buttons">
+              <button class="ts-btn" data-val="Đ">Đ</button>
+              <button class="ts-btn" data-val="S">S</button>
+            </div>
+          </div>`;
+      });
+      gDiv.innerHTML = gHtml;
+      quiz.appendChild(gDiv);
+
+      gDiv.querySelectorAll('.ts-row').forEach(row => {
+        const correct = row.dataset.correct;
+        row.querySelectorAll('.ts-btn').forEach(btn => {
+          btn.addEventListener('click', () => handleTSAnswer(row, btn, correct));
+        });
+      });
+    });
+  }
+
+  updateStats();
+  document.getElementById('result').classList.remove('show');
+}
+
+function handleMCQAnswer(qDiv, btn, correctIdx, opts) {
+  if (qDiv.classList.contains('answered')) return;
+  qDiv.classList.add('answered');
+  const chosen = parseInt(btn.dataset.idx);
+  const isCorrect = chosen === correctIdx;
+  const allBtns = qDiv.querySelectorAll('.option');
+  allBtns.forEach(b => {
+    b.classList.add('disabled');
+    const idx = parseInt(b.dataset.idx);
+    if (idx === correctIdx) b.classList.add('correct');
+    else if (idx === chosen && !isCorrect) b.classList.add('wrong');
+  });
+  const fb = qDiv.querySelector('.feedback');
+  fb.classList.add('show', isCorrect ? 'ok' : 'no');
+  if (isCorrect) {
+    fb.innerHTML = '✓ Chính xác! Bạn trả lời đúng.';
+    correctCount++;
+  } else {
+    fb.innerHTML = '✗ Sai rồi! Đáp án đúng là: <strong>' + escapeHtml(opts[correctIdx]) + '</strong>';
+    wrongCount++;
+  }
+  answeredCount++;
+  updateStats();
+  checkComplete();
+}
+
+function handleTSAnswer(row, btn, correct) {
+  if (row.dataset.answered) return;
+  row.dataset.answered = '1';
+  const chosen = btn.dataset.val;
+  const isCorrect = chosen === correct;
+  row.querySelectorAll('.ts-btn').forEach(b => {
+    b.classList.add('disabled');
+    if (b.dataset.val === correct) b.classList.add('correct');
+    else if (b.dataset.val === chosen && !isCorrect) b.classList.add('wrong');
+  });
+  if (isCorrect) correctCount++;
+  else wrongCount++;
+  answeredCount++;
+  updateStats();
+  checkComplete();
+}
+
+function updateStats() {
+  document.getElementById('totalNum').textContent = totalQuestions;
+  document.getElementById('answeredNum').textContent = answeredCount;
+  document.getElementById('correctNum').textContent = correctCount;
+  document.getElementById('wrongNum').textContent = wrongCount;
+}
+
+function checkComplete() {
+  if (answeredCount === totalQuestions) {
+    const r = document.getElementById('result');
+    document.getElementById('finalScore').textContent = correctCount + '/' + totalQuestions;
+    const percent = Math.round((correctCount / totalQuestions) * 100);
+    let msg = '';
+    if (percent === 100) msg = '🏆 Xuất sắc! Bạn đã trả lời đúng tất cả!';
+    else if (percent >= 80) msg = '🌟 Rất giỏi! Tiếp tục phát huy nhé!';
+    else if (percent >= 65) msg = '👍 Khá tốt! Cố gắng thêm chút nữa!';
+    else if (percent >= 50) msg = '💪 Trung bình. Hãy ôn lại bài nhé!';
+    else msg = '📚 Cần cố gắng hơn. Hãy ôn lại kiến thức!';
+    document.getElementById('finalMsg').innerHTML = 'Tỉ lệ đúng: <strong>' + percent + '%</strong><br>' + msg;
+    r.classList.add('show');
+    r.scrollIntoView({behavior: 'smooth'});
+  }
+}
+
+function restartQuiz() {
+  renderQuiz();
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+renderQuiz();
+</script>
+</body>
+</html>
